@@ -1,0 +1,39 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "3D-Studio-AI-v0.3.1-APK.zip"
+      - ".github/workflows/build-android.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Extract source
+        run: unzip -q 3D-Studio-AI-v0.3.1-APK.zip -d app-source
+      - name: Install dependencies
+        working-directory: app-source
+        run: npm ci
+      - name: Generate Android project
+        working-directory: app-source
+        run: npx expo prebuild --platform android --non-interactive
+      - name: Build APK
+        working-directory: app-source/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 3D-Studio-AI-APK
+          path: app-source/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
