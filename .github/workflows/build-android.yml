@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "3D-Studio-AI-v0.3.1-APK.zip"
+      - "backend/**"
       - ".github/workflows/build-android.yml"
 permissions:
   contents: read
@@ -19,6 +20,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - name: Check backend Python syntax
+        run: python -m compileall -q backend
       - name: Extract source and locate app
         run: |
           unzip -q 3D-Studio-AI-v0.3.1-APK.zip -d app-source
