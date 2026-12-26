@@ -29,6 +29,11 @@ jobs:
           APP_DIR=$(dirname "$APP_PACKAGE")
           echo "APP_DIR=$APP_DIR" >> "$GITHUB_ENV"
           echo "Application directory: $APP_DIR"
+          echo "---- mobile app entrypoint ----"
+          APP_ENTRY=$(find app-source -type f -name App.tsx -print -quit)
+          if [ -n "$APP_ENTRY" ]; then sed -n '1,360p' "$APP_ENTRY"; fi
+          echo "---- backend config and requirements ----"
+          find app-source -type f \( -path "*/backend/app/config.py" -o -path "*/backend/requirements.txt" \) -print -exec sed -n '1,220p' {} \;
           echo "---- source tree ----"
           find app-source -maxdepth 5 -type f | sort | head -250
           echo "---- backend entrypoint ----"
