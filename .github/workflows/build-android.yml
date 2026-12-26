@@ -23,7 +23,7 @@ jobs:
         run: unzip -q 3D-Studio-AI-v0.3.1-APK.zip -d app-source
       - name: Install dependencies
         working-directory: app-source
-        run: npm ci
+        run: npm install --no-audit --no-fund
       - name: Generate Android project
         working-directory: app-source
         run: npx expo prebuild --platform android --non-interactive
