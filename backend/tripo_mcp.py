@@ -25,7 +25,9 @@ def _base(request: Request) -> str:
 
 def _check(token: str | None) -> None:
     expected = os.getenv("APP_ACCESS_TOKEN", "").strip()
-    if expected and token != expected:
+    if not expected:
+        raise HTTPException(503, "Configure APP_ACCESS_TOKEN on the server before enabling Tripo MCP.")
+    if token != expected:
         raise HTTPException(401, "Invalid app access token")
 
 async def _metadata():
@@ -51,8 +53,9 @@ async def _register(redirect_uri: str, meta: dict[str, Any]):
     _client = r.json()
     return _client
 
-@router.get("/connect")
-async def connect(request: Request):
+@router.post("/connect")
+async def connect(request: Request, x_app_token: str|None=Header(default=None)):
+    _check(x_app_token)
     meta, _ = await _metadata()
     redirect_uri = _base(request)+"/api/tripo/callback"
     client = await _register(redirect_uri, meta)
@@ -64,7 +67,7 @@ async def connect(request: Request):
     params = {"response_type":"code","client_id":client["client_id"],"redirect_uri":redirect_uri,
               "code_challenge":_b64(hashlib.sha256(verifier.encode()).digest()),
               "code_challenge_method":"S256","state":state,"resource":RESOURCE}
-    return RedirectResponse(meta["authorization_endpoint"]+"?"+urlencode(params))
+    return {"authorization_url": meta["authorization_endpoint"]+"?"+urlencode(params)}
 
 @router.get("/callback", response_class=HTMLResponse)
 async def callback(request: Request, code: str|None=None, state: str|None=None, error: str|None=None):
