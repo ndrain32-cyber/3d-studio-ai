@@ -95,7 +95,7 @@ async def generate_image(body: ImageGeneration, x_app_token: Optional[str] = Hea
     data = await tripo_request(
         "POST",
         "/generation/image-to-model",
-        json={"type": "image", "file": {"type": "url", "url": body.image_url}, "model": body.model or TRIPO_MODEL},
+        json={"input": body.image_url, "model": body.model or TRIPO_MODEL},
     )
     task_id = data.get("task_id")
     if not task_id:
