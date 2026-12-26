@@ -39,15 +39,12 @@ jobs:
         run: |
           cd "$APP_DIR"
           npx expo install --fix
-          node -e "const p=require('./package.json'); console.log('Expo:',p.dependencies?.expo,'React Native:',p.dependencies?.['react-native'],'Expo modules core:',require('./node_modules/expo-modules-core/package.json').version)"
+          npx expo install expo-asset
+          node -e "const p=require('./package.json'); console.log('Expo:',p.dependencies?.expo,'React Native:',p.dependencies?.['react-native'],'Expo asset:',p.dependencies?.['expo-asset'])"
       - name: Generate Android project
         run: |
           cd "$APP_DIR"
           npx expo prebuild --clean --platform android --non-interactive
-          echo "---- Android settings.gradle ----"
-          sed -n '1,180p' android/settings.gradle
-          echo "---- Expo modules core Gradle script ----"
-          sed -n '75,115p' node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
       - name: Build APK
         run: |
           cd "$APP_DIR/android"
