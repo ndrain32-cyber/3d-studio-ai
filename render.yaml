@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: 3d-studio-ai-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: TRIPO_API_KEY
+        sync: false
+      - key: TRIPO_MODEL
+        value: v3.5-20261108
+      - key: APP_ACCESS_TOKEN
+        sync: false
