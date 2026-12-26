@@ -19,21 +19,33 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Extract source
-        run: unzip -q 3D-Studio-AI-v0.3.1-APK.zip -d app-source
-      - name: Install dependencies
-        working-directory: app-source
-        run: npm install --no-audit --no-fund
-      - name: Generate Android project
-        working-directory: app-source
-        run: npx expo prebuild --platform android --non-interactive
-      - name: Build APK
-        working-directory: app-source/android
+      - name: Extract source and locate app
         run: |
+          unzip -q 3D-Studio-AI-v0.3.1-APK.zip -d app-source
+          APP_PACKAGE=$(find app-source -type f -name package.json -print -quit)
+          if [ -z "$APP_PACKAGE" ]; then
+            echo "No package.json found in the source archive"
+            find app-source -maxdepth 4 -type f | head -200
+            exit 1
+          fi
+          APP_DIR=$(dirname "$APP_PACKAGE")
+          echo "APP_DIR=$APP_DIR" >> "$GITHUB_ENV"
+          echo "Application directory: $APP_DIR"
+      - name: Install dependencies
+        run: |
+          cd "$APP_DIR"
+          npm install --no-audit --no-fund
+      - name: Generate Android project
+        run: |
+          cd "$APP_DIR"
+          npx expo prebuild --platform android --non-interactive
+      - name: Build APK
+        run: |
+          cd "$APP_DIR/android"
           chmod +x gradlew
           ./gradlew assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: 3D-Studio-AI-APK
-          path: app-source/android/app/build/outputs/apk/release/*.apk
+          path: app-source/**/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
